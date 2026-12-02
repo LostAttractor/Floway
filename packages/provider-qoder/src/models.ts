@@ -15,13 +15,17 @@ export const qoderModels = (value: unknown, enabledFlags: ReadonlySet<FlagId>): 
     const defaultEffort = supported.find(level => isRecord(effortConfig[level]) && effortConfig[level].is_default === true)
       ?? (supported.includes('medium') ? 'medium' : supported[0]);
     if (isRecord(thinking.disabled) && !supported.includes('none')) supported.unshift('none');
-    const tiers = isRecord(entry.context_config) ? Object.values(entry.context_config).filter(isRecord) : [];
-    // A larger selectable tier only applies when requested in metadata.context_length.
-    const context = positive(entry.default_context_window) ?? positive(tiers.find(tier => tier.is_default === true)?.token_count) ?? positive(entry.max_input_tokens);
+    const tiers = isRecord(entry.context_config)
+      ? Object.values(entry.context_config).filter(isRecord).map(tier => positive(tier.token_count)).filter(tokens => tokens !== undefined)
+      : [];
+    const maxTier = tiers.length ? Math.max(...tiers) : undefined;
+    const context = maxTier ?? positive(entry.default_context_window) ?? positive(entry.max_input_tokens);
+    const output = positive(entry.max_output_tokens);
     return [{
       id, upstreamModelId: id, display_name: typeof entry.display_name === 'string' && entry.display_name.trim() ? entry.display_name : id,
       owned_by: 'qoder', kind: 'chat', endpoints: { openaiResponses: {} }, enabledFlags,
-      limits: { max_context_window_tokens: context, max_output_tokens: positive(entry.max_output_tokens) },
+      limits: { ...(context !== undefined && { max_context_window_tokens: context }), ...(output !== undefined && { max_output_tokens: output }) },
+      ...(maxTier !== undefined && { providerData: { contextLength: maxTier } }),
       chat: {
         modalities: { input: entry.is_vl === true ? ['text', 'image'] : ['text'], output: ['text'] },
         ...(entry.is_reasoning === true && {

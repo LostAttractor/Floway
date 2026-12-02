@@ -32,11 +32,10 @@ export const qoderProviderModule: ProviderModule = {
           if (action === 'compact') throw new Error('Qoder has no native Responses compaction endpoint');
           const headers = new Headers({ accept: 'text/event-stream', 'content-type': 'application/json' });
           for (const name of ['x-session-id', 'x-request-set-id']) headers.set(name, options.headers.get(name) ?? crypto.randomUUID());
-          const modelKey = model.upstreamModelId;
           const response = qoderFetch(record.id, config, state, '/api/v1/responses?AgentId=agent_common', {
-            method: 'POST', headers, body: jsonRequestBody(qoderResponsesBody(modelKey, payload)), signal,
+            method: 'POST', headers, body: jsonRequestBody(qoderResponsesBody(model, payload)), signal,
           }, options);
-          return { action, ...await streamingProviderCall(response, parseOpenAIResponsesStream, modelKey, signal) };
+          return { action, ...await streamingProviderCall(response, parseOpenAIResponsesStream, model.upstreamModelId, signal) };
         },
         callAlphaSearch: unsupported,
         callOpenAIChatCompletions: unsupported,

@@ -1,5 +1,5 @@
 import type { CanonicalOpenAIResponsesPayload } from '@floway-dev/protocols/openai-responses';
-import { isRecord } from '@floway-dev/provider';
+import { isRecord, type ProviderModel } from '@floway-dev/provider';
 
 const withoutBreakpoint = (part: unknown): unknown => {
   if (!isRecord(part) || !('prompt_cache_breakpoint' in part)) return part;
@@ -8,13 +8,18 @@ const withoutBreakpoint = (part: unknown): unknown => {
 };
 
 // https://github.com/QwenLM/qwen-code/blob/008bc0cef46a62b68625e431b7824a225009f989/packages/harness/core/src/qoder/api/client/impl/inference/request.ts
-export const qoderResponsesBody = (model: string, payload: Omit<CanonicalOpenAIResponsesPayload, 'model'>): Record<string, unknown> => {
+export const qoderResponsesBody = (model: ProviderModel, payload: Omit<CanonicalOpenAIResponsesPayload, 'model'>): Record<string, unknown> => {
   const {
     prompt_cache_key: _key, prompt_cache_options: _cache, previous_response_id: _previous, temperature: _temperature,
     top_p: _topP, reasoning, text, include, truncation, ...rest
   } = payload;
+  const contextLength = isRecord(model.providerData) ? model.providerData.contextLength : undefined;
   const body: Record<string, unknown> = {
-    ...rest, model, stream: true, store: false, metadata: { ...payload.metadata, session_type: 'qcode' },
+    ...rest, model: model.upstreamModelId, stream: true, store: false,
+    metadata: {
+      ...(typeof contextLength === 'number' && { context_length: String(contextLength) }),
+      ...payload.metadata, session_type: 'qcode',
+    },
     input: payload.input.map(item => ({
       ...item,
       ...('content' in item && Array.isArray(item.content) && { content: item.content.map(withoutBreakpoint) }),
