@@ -20,7 +20,7 @@ vi.mock('../../../src/api/client', () => ({
 }));
 
 vi.mock('../../../src/components/upstream-editor/config-sidebar', () => ({
-  UpstreamConfigSidebar: ({ catalogAvailable, onRefreshModels }: { catalogAvailable: boolean; onRefreshModels: () => void }) => {
+  UpstreamConfigSidebar: ({ catalogAvailable, onRefreshModels, onPatch }: { catalogAvailable: boolean; onRefreshModels: () => void; onPatch: (patch: { config: unknown }, persisted: boolean) => void }) => {
     const { register, setValue } = useFormContext<UpstreamEditorValues>();
     return <>
       <output data-testid="catalog-available">{String(catalogAvailable)}</output>
@@ -28,6 +28,7 @@ vi.mock('../../../src/components/upstream-editor/config-sidebar', () => ({
       <button type="button" onClick={() => setValue('flagOverrides', { 'vendor-kimi': true }, { shouldDirty: true })}>Edit discovery</button>
       <button type="button" onClick={() => setValue('manualModels', [], { shouldDirty: true })}>Remove manual model</button>
       <button type="button" onClick={onRefreshModels}>Fetch models</button>
+      <button type="button" onClick={() => onPatch({ config: { region: 'global', userId: 'new', userName: 'New account' } }, true)}>Reconnect Qoder</button>
     </>;
   },
 }));
@@ -382,4 +383,16 @@ test('ordinary Save acknowledges persistence without issuing a model Fetch', asy
   await waitFor(() => expect(apiMocks.patch).toHaveBeenCalledTimes(1));
   expect(screen.getAllByText(i18n.t('dashboard.upstreamEditor.toast.saved')).length).toBeGreaterThan(0);
   expect(apiMocks.listModels).not.toHaveBeenCalled();
+});
+
+test('switching the Qoder account discards the old catalog and its in-flight refresh', async () => {
+  const pending = Promise.withResolvers<{ data: { data: UpstreamModelConfig[]; modelsCache: UpstreamRecord['modelsCache'] }; error: null }>();
+  apiMocks.listModels.mockReturnValue(pending.promise);
+  renderPage(upstreamRecord('up_qoder', { kind: 'qoder', config: { region: 'global', userId: 'old', userName: 'Old' }, state: { expiresAt: 1 } }), discovered);
+  fireEvent.click(screen.getByRole('button', { name: 'Fetch models' }));
+  await waitFor(() => expect(apiMocks.listModels).toHaveBeenCalledOnce());
+  fireEvent.click(screen.getByRole('button', { name: 'Reconnect Qoder' }));
+  expect(screen.getByTestId('catalog-available').textContent).toBe('false');
+  await act(async () => { pending.resolve({ data: { data: discovered, modelsCache: record.modelsCache }, error: null }); });
+  expect(screen.getByTestId('discovered').textContent).toBe('');
 });

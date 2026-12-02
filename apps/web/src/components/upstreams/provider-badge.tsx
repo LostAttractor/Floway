@@ -8,6 +8,7 @@ import githubCopilotIconUrl from '../../assets/githubcopilot.svg?no-inline';
 import kimiIconUrl from '../../assets/kimi.svg?no-inline';
 import ollamaIconUrl from '../../assets/ollama.svg?no-inline';
 import openaiIconUrl from '../../assets/openai.svg?no-inline';
+import qoderIconUrl from '../../assets/qoder.svg?no-inline';
 import { fluentComponents } from '../../fluent';
 import { useTranslation } from '../../i18n/translation';
 import { hueBadgeTone } from '../../lib/hue';
@@ -28,6 +29,7 @@ const providerLabels: Record<UpstreamProviderKind, string> = {
   'claude-code': 'Claude Code',
   'kimi-code': 'Kimi Code',
   ollama: 'Ollama',
+  qoder: 'Qoder',
 };
 
 const useStyles = makeStyles({
@@ -118,6 +120,7 @@ const providerIconUrls: Record<Exclude<UpstreamProviderKind, 'custom'>, string> 
   'claude-code': claudeIconUrl,
   'kimi-code': kimiIconUrl,
   ollama: ollamaIconUrl,
+  qoder: qoderIconUrl,
 };
 
 // Normalize silhouettes with different viewBoxes and optical weights to
@@ -129,6 +132,7 @@ const providerIconMaskSizes: Record<Exclude<UpstreamProviderKind, 'custom'>, str
   'claude-code': '80% 80%',
   'kimi-code': '85% 85%',
   ollama: '86% 86%',
+  qoder: '83% 83%',
 };
 
 export function ProviderIcon({

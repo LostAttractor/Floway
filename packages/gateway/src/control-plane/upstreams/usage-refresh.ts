@@ -45,7 +45,7 @@ const refreshError = (error: unknown, secrets: readonly string[]): RefreshError 
 };
 
 const refreshSavedUsage = async (record: UpstreamRecord, request: Request, secrets: string[]): Promise<'refreshed' | 'unsupported'> => {
-  if (record.kind === 'custom' || record.kind === 'azure') return 'unsupported';
+  if (record.kind === 'custom' || record.kind === 'azure' || record.kind === 'qoder') return 'unsupported';
   if (record.kind === 'ollama' && !isOllamaUsageEnabled(parseOllamaUpstreamConfig(record.config))) return 'unsupported';
   if (record.kind === 'chatgpt') {
     const access = await chatgptActionAccess({ record, request, actionLabel: 'ChatGPT usage actions' });

@@ -80,6 +80,7 @@ const projectList = [
   './packages/provider-custom/tsconfig.json',
   './packages/provider-kimi-code/tsconfig.json',
   './packages/provider-ollama/tsconfig.json',
+  './packages/provider-qoder/tsconfig.json',
   './packages/proxy/tsconfig.json',
   './packages/test-utils/tsconfig.json',
   './packages/translate/tsconfig.json',

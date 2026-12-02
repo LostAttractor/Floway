@@ -68,6 +68,7 @@ const en = {
       chatgpt: 'ChatGPT',
       'claude-code': 'Claude Code',
       'kimi-code': 'Kimi Code',
+      qoder: 'Qoder',
       ollama: 'Ollama',
     },
     dashboard: {
@@ -544,6 +545,7 @@ const en = {
           chatgpt: 'ChatGPT Plus, Pro, or Team',
           'claude-code': 'Claude Pro, Max, or Team subscription',
           'kimi-code': 'Kimi Code subscription',
+          qoder: 'Qoder subscription',
           ollama: 'ollama.com or self-hosted',
         },
         models: {
@@ -1097,6 +1099,10 @@ const en = {
           ollamaRequirement: 'Requires “Fetch account usage” to be enabled.',
           interval: 'Refresh interval (minutes)',
           invalid: 'Enter a nonnegative whole number of minutes.',
+        },
+        qoder: {
+          region: 'Account region', global: 'Global', cn: 'China',
+          connect: 'Connect Qoder account', authorize: 'Open Qoder to authorize this account', expired: 'Authorization expired. Connect again.',
         },
         kimiCode: {
           region: 'Region',

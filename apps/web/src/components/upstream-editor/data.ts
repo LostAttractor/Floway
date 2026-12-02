@@ -53,7 +53,7 @@ export type UpstreamEditorLoaderData = UpstreamEditorLoaderDataBase & (
 export const isPersisted = (record: UpstreamRecord): boolean => record.id !== '';
 
 export const isOAuthUpstream = (record: UpstreamRecord): boolean =>
-  record.kind === 'copilot' || record.kind === 'chatgpt' || record.kind === 'claude-code';
+  record.kind === 'copilot' || record.kind === 'chatgpt' || record.kind === 'claude-code' || record.kind === 'qoder';
 
 export const inheritedServiceTiers = (record: UpstreamRecord): 'per-model' | UpstreamEditorValues['serviceTierPolicy'] => {
   switch (record.kind) {
@@ -127,6 +127,7 @@ export const providerDefaultName: Record<UpstreamProviderKind, string> = {
   'claude-code': 'Claude Code',
   'kimi-code': 'Kimi Code',
   ollama: 'Ollama',
+  qoder: 'Qoder',
 };
 
 // Proxy names are part of an upstream's readable configuration, so every

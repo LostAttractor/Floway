@@ -52,6 +52,7 @@
     "@floway-dev/provider-custom": "workspace:*",
     "@floway-dev/provider-kimi-code": "workspace:*",
     "@floway-dev/provider-ollama": "workspace:*",
+    "@floway-dev/provider-qoder": "workspace:*",
     "@floway-dev/proxy": "workspace:*",
     "@floway-dev/translate": "workspace:*",
     "@hono/zod-validator": "^0.8.0",

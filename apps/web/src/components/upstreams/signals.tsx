@@ -265,6 +265,7 @@ const kimiCodeSignals = (record: KimiCodeRecord, t: TFunction, locale: string, q
 const upstreamSignals = (record: UpstreamRecord, t: TFunction, locale: string, now: number, quotaDisplay: QuotaDisplay): UpstreamSignal[] => {
   switch (record.kind) {
   // An operator-configured endpoint publishes no account of its own to report on.
+  case 'qoder':
   case 'custom':
   case 'azure':
     return [];
@@ -282,6 +283,7 @@ const upstreamSignals = (record: UpstreamRecord, t: TFunction, locale: string, n
 // dropped, so a plan introduced upstream reads as itself.
 const upstreamPlan = (record: UpstreamRecord): string | null => {
   switch (record.kind) {
+  case 'qoder':
   case 'custom':
   case 'azure':
     return null;

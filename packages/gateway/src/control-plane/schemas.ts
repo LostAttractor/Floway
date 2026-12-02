@@ -22,7 +22,7 @@ import { normalizeDisabledPublicModelIds } from '../repo/disabled-public-models.
 import { CUSTOM_API_KEY_MAX_LENGTH, KEY_SOURCES } from '../shared/api-key-tokens.ts';
 import { RETENTION_MAX_SECONDS, SECONDS_PER_DAY } from '../shared/retention.ts';
 import { isTelemetryBucketGranularity, kindForEndpoints, MODEL_KINDS, parseNonNegativeDecimalString, QUOTA_DISPLAYS, RERANK_PROTOCOLS, SUPPORTED_LANGUAGES, tokenUsageUnattributedUserId, type TelemetryBucketGranularity } from '@floway-dev/protocols/common';
-import { type FlagOverrides, MODEL_PREFIX_MAX_LENGTH, MODEL_PREFIX_REGEX, normalizeServiceTierPolicy, parseFlagOverridesWire, type ServiceTierPolicy, UPSTREAM_HUE_DEGREES } from '@floway-dev/provider';
+import { ALL_PROVIDER_KINDS, type FlagOverrides, MODEL_PREFIX_MAX_LENGTH, MODEL_PREFIX_REGEX, normalizeServiceTierPolicy, parseFlagOverridesWire, type ServiceTierPolicy, UPSTREAM_HUE_DEGREES } from '@floway-dev/provider';
 
 // --- shared atoms ---
 
@@ -426,6 +426,7 @@ export const createUpstreamBody = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('copilot'), ...upstreamBaseFields, config: z.unknown(), state: z.unknown().optional() }),
   z.object({ kind: z.literal('chatgpt'), ...upstreamBaseFields, config: z.unknown(), state: z.unknown().optional() }),
   z.object({ kind: z.literal('claude-code'), ...upstreamBaseFields, config: z.unknown(), state: z.unknown().optional() }),
+  z.object({ kind: z.literal('qoder'), ...upstreamBaseFields, config: z.unknown(), state: z.unknown() }),
   z.object({ kind: z.literal('kimi-code'), ...upstreamBaseFields, config: kimiCodeConfigSchema }),
   z.object({ kind: z.literal('ollama'), ...upstreamBaseFields, config: ollamaConfigSchema }),
 ]);
@@ -440,7 +441,7 @@ export const createUpstreamBody = z.discriminatedUnion('kind', [
 // without this field the schema would silently strip it and the API would
 // look like it had accepted the change.
 export const updateUpstreamBody = z.object({
-  kind: z.enum(['custom', 'azure', 'copilot', 'chatgpt', 'claude-code', 'kimi-code', 'ollama']).optional(),
+  kind: z.enum(ALL_PROVIDER_KINDS).optional(),
   name: z.string().min(1).optional(),
   enabled: z.boolean().optional(),
   usage_refresh_interval_minutes: z.number().int().nonnegative().optional(),
@@ -488,6 +489,12 @@ const recordOnlyBody = z.object({ record: upstreamRecordEnvelope });
 // Shared authorize-url contract for the ChatGPT and claude-code authorize-url
 // endpoints: the draft record plus the SPA-held PKCE challenge/state pair.
 const oauthAuthorizeUrlBody = z.object({ record: upstreamRecordEnvelope, challenge: z.string().min(1), state: z.string().min(1) });
+
+export const qoderLoginPollBody = z.object({
+  id: z.string(), region: z.enum(['global', 'cn']), nonce: z.uuid(),
+  verifier: z.string().regex(/^[A-Za-z0-9._~-]{43,128}$/),
+  proxy_fallback_list: proxyFallbackListSchema.optional(),
+});
 
 export const copilotOAuthDeviceLoginStartBody = recordOnlyBody;
 

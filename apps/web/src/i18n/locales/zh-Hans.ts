@@ -66,6 +66,7 @@ const zhHansCN = {
       chatgpt: 'ChatGPT',
       'claude-code': 'Claude Code',
       'kimi-code': 'Kimi Code',
+      qoder: 'Qoder',
       ollama: 'Ollama',
     },
     dashboard: {
@@ -519,6 +520,7 @@ const zhHansCN = {
           chatgpt: 'ChatGPT Plus、Pro 或 Team',
           'claude-code': 'Claude Pro、Max 或 Team 订阅',
           'kimi-code': 'Kimi Code 订阅',
+          qoder: 'Qoder 订阅',
           ollama: 'ollama.com 或自托管服务',
         },
         models: {
@@ -1054,6 +1056,10 @@ const zhHansCN = {
           ollamaRequirement: '需要开启「获取账号余额」功能。',
           interval: '刷新间隔（分钟）',
           invalid: '请输入大于或等于 0 的整数分钟数。',
+        },
+        qoder: {
+          region: '账号地区', global: '国际站', cn: '中国站',
+          connect: '连接 Qoder 账号', authorize: '打开 Qoder 授权此账号', expired: '授权已过期，请重新连接。',
         },
         kimiCode: {
           region: '区域',

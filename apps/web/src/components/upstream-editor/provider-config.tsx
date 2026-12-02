@@ -21,6 +21,7 @@ import { KimiCodeUsageCard } from './kimi-code-usage-card';
 import { OAuthCallbackImport } from './oauth-callback-import';
 import { OllamaUsageCard } from './ollama-usage-card';
 import { clearPkce } from './pkce';
+import { QoderLogin } from './qoder-login';
 import { EditorSection } from './section';
 import { api, callApi } from '../../api/client';
 import type { DeviceFlowStart, UpstreamRecord } from '../../api/types';
@@ -86,6 +87,7 @@ export function ProviderConfigSection({
   if (record.kind === 'azure') return <AzureConfig readOnly={readOnly} />;
   if (record.kind === 'ollama') return <OllamaConfig readOnly={readOnly} record={record} />;
   if (record.kind === 'kimi-code') return <KimiCodeConfig readOnly={readOnly} record={record} />;
+  if (record.kind === 'qoder') return <QoderLogin key={record.id} onPatch={onPatch} readOnly={readOnly} record={record} />;
   if (record.kind === 'copilot') return <CopilotConfig onPatch={onPatch} readOnly={readOnly} record={record} />;
   return <OAuthConfig onPatch={onPatch} readOnly={readOnly} record={record} />;
 }

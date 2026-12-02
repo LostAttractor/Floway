@@ -73,6 +73,7 @@
 | Package | `packages/provider-custom` | Integrates OpenAI-compatible providers. |
 | Package | `packages/provider-kimi-code` | Integrates Kimi Code subscriptions. |
 | Package | `packages/provider-ollama` | Integrates Ollama. |
+| Package | `packages/provider-qoder` | Integrates Qoder subscriptions. |
 | Package | `packages/proxy` | Routes traffic through configured proxies. |
 | Package | `packages/test-utils` | Provides shared test infrastructure. |
 | Package | `packages/translate` | Translates between protocol contracts. |

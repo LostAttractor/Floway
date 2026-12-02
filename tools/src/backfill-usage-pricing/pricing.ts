@@ -102,6 +102,8 @@ export const resolveUsagePricing = (
   case 'ollama':
     if (manual?.pricing !== undefined) return staticResolution(manual.pricing, `upstream:${upstream.id}:config`);
     return staticResolution(pricingForOllamaModelKey(identity.modelKey), 'provider:ollama');
+  case 'qoder':
+    return staticResolution(null, 'provider:qoder');
   case 'kimi-code':
     return staticResolution(pricingForKimiCodePublicModelId(identity.model), 'provider:kimi-code');
   case 'copilot':

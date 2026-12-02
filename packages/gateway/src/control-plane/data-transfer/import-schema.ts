@@ -25,6 +25,7 @@ import { parseCopilotUpstreamConfig } from '@floway-dev/provider-copilot';
 import { assertCustomUpstreamRecord } from '@floway-dev/provider-custom';
 import { assertKimiCodeUpstreamRecord } from '@floway-dev/provider-kimi-code';
 import { assertOllamaUpstreamRecord } from '@floway-dev/provider-ollama';
+import { readQoderConfig, readQoderCredential } from '@floway-dev/provider-qoder';
 import { parseProxyUri } from '@floway-dev/proxy';
 
 export interface SerializedProxy {
@@ -120,6 +121,7 @@ const normalizeUpstreamConfig = (record: UpstreamRecord): unknown => {
   switch (record.kind) {
   case 'custom': return assertCustomUpstreamRecord(record).config;
   case 'azure': return assertAzureUpstreamRecord(record).config;
+  case 'qoder': return readQoderConfig(record.config);
   case 'kimi-code': return assertKimiCodeUpstreamRecord(record).config;
   case 'ollama': return assertOllamaUpstreamRecord(record).config;
   case 'chatgpt':
@@ -132,10 +134,11 @@ const normalizeUpstreamConfig = (record: UpstreamRecord): unknown => {
   }
 };
 
-// ChatGPT and Claude Code state contains refresh credentials and health that
+// Subscription OAuth state contains refresh credentials and health that
 // cannot be re-derived, so it round-trips through their strict runtime
 // assertions. Every other provider owns no durable state or can re-mint it.
 const normalizeUpstreamState = (kind: UpstreamProviderKind, value: unknown): unknown => {
+  if (kind === 'qoder') return readQoderCredential(value);
   if (kind !== 'chatgpt' && kind !== 'claude-code') return null;
   if (value === null || value === undefined) throw new Error(`${kind} upstream is missing state — re-export with current code`);
   if (kind === 'chatgpt') assertChatGPTUpstreamState(value);

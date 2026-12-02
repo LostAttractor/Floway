@@ -96,6 +96,7 @@ const PROVIDER_MENU_ORDER: readonly UpstreamProviderKind[] = [
   'chatgpt',
   'claude-code',
   'kimi-code',
+  'qoder',
   'ollama',
 ];
 
@@ -800,6 +801,7 @@ const upstreamSummary = (record: ListedUpstreamRecord, t: TFunction): string => 
   // endpoint every cloud upstream shares. A self-hosted daemon has no account,
   // so its address is the whole identity.
   case 'ollama': return record.state?.account?.email ?? (record.config.baseUrl || t('dashboard.upstreams.summary.ollama'));
+  case 'qoder': return record.config.userName;
   case 'kimi-code': {
     const account = record.state?.accountProbe?.observation?.data;
     return account ? kimiCodeAccountName(account) : t(`dashboard.upstreamEditor.kimiCode.regions.${record.config.region}`);

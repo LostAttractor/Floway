@@ -109,6 +109,7 @@ export function UpstreamEditorPage({ data }: { data: UpstreamEditorLoaderData })
     // with, and the editor never sends it back.
     if (data.mode !== 'create') return;
     if (record.kind === 'copilot' && !values.config.githubToken) ctx.addIssue({ code: 'custom', message: 'dashboard.upstreamEditor.validation.copilot', path: ['config'] });
+    if (record.kind === 'qoder' && !values.state) ctx.addIssue({ code: 'custom', message: 'dashboard.upstreamEditor.validation.credential', path: ['config'] });
     if ((record.kind === 'chatgpt' || record.kind === 'claude-code') && values.config.accounts.length === 0) ctx.addIssue({ code: 'custom', message: 'dashboard.upstreamEditor.validation.credential', path: ['config'] });
   }), [data.mode, record.kind]);
   const form = useForm<UpstreamEditorValues>({
@@ -305,7 +306,16 @@ export function UpstreamEditorPage({ data }: { data: UpstreamEditorLoaderData })
           <UpstreamConfigSidebar
             catalogAvailable={catalogAvailable}
             discovered={discovered ?? []}
-            onPatch={applyProviderPatch}
+            onPatch={(patch, persisted) => {
+              const current = recordRef.current;
+              if (current.kind === 'qoder' && patch.config && canonicalJson(current.config) !== canonicalJson(patch.config)) {
+                cancelModelsRefresh();
+                setDiscovered(null);
+                setModelsError(null);
+                updateRecord({ ...current, modelsCache: { fetchedAt: null, lastError: null, modelCount: null } });
+              }
+              applyProviderPatch(patch, persisted);
+            }}
             onRefreshModels={requestModels}
             editLevel={editLevel}
             proxies={data.proxies}

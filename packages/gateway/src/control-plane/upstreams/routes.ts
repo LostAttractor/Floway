@@ -35,6 +35,7 @@ import { parseCopilotUpstreamConfig, readCopilotUpstreamState } from '@floway-de
 import { assertCustomUpstreamRecord } from '@floway-dev/provider-custom';
 import { assertKimiCodeUpstreamRecord, kimiCodeStateSurvivesConfigChange, type KimiCodeUpstreamConfig } from '@floway-dev/provider-kimi-code';
 import { assertOllamaUpstreamRecord } from '@floway-dev/provider-ollama';
+import { readQoderConfig, readQoderCredential } from '@floway-dev/provider-qoder';
 
 type ChatGPTQuotaProjection = { chatgpt_quota?: ChatGPTQuotaSnapshotMap | null };
 
@@ -133,6 +134,7 @@ const normalizeConfig = (record: UpstreamRecord): ValidationResult<unknown> => {
   try {
     if (record.kind === 'custom') return { ok: true, value: assertCustomUpstreamRecord(record).config };
     if (record.kind === 'azure') return { ok: true, value: assertAzureUpstreamRecord(record).config };
+    if (record.kind === 'qoder') return { ok: true, value: readQoderConfig(record.config) };
     if (record.kind === 'kimi-code') return { ok: true, value: assertKimiCodeUpstreamRecord(record).config };
     if (record.kind === 'ollama') return { ok: true, value: assertOllamaUpstreamRecord(record).config };
     if (record.kind === 'chatgpt') {
@@ -339,7 +341,7 @@ export const createUpstream = async (c: CtxWithJson<typeof createUpstreamBody>) 
   // Save. The per-kind assertXxxUpstreamRecord below narrows those opaque
   // payloads into their typed shape and rejects a POST that skipped the
   // credential step.
-  const stateFromBody = body.kind === 'copilot' || body.kind === 'chatgpt' || body.kind === 'claude-code' ? body.state ?? null : null;
+  const stateFromBody = body.kind === 'copilot' || body.kind === 'chatgpt' || body.kind === 'claude-code' || body.kind === 'qoder' ? body.state ?? null : null;
   const upstream: UpstreamRecord = {
     id: shortId('up'),
     kind: body.kind,
@@ -375,7 +377,8 @@ export const createUpstream = async (c: CtxWithJson<typeof createUpstreamBody>) 
   // shape; chatgpt / claude-code assert against null too — their blueprints
   // carry `{accounts: []}`, so an incoming null is a malformed request.
   try {
-    if (upstream.kind === 'copilot') readCopilotUpstreamState(stateFromBody);
+    if (upstream.kind === 'qoder') upstream.state = readQoderCredential(stateFromBody);
+    else if (upstream.kind === 'copilot') readCopilotUpstreamState(stateFromBody);
     else if (upstream.kind === 'chatgpt') assertChatGPTUpstreamState(stateFromBody);
     else if (upstream.kind === 'claude-code') readClaudeCodeUpstreamState(stateFromBody);
   } catch (err) {
@@ -441,6 +444,7 @@ export const updateUpstream = async (c: CtxWithJson<typeof updateUpstreamBody, '
       return c.json({ error: errorMessage(err) }, 400);
     }
   }
+  if (body.config !== undefined && existing.kind === 'qoder') return c.json({ error: 'Use Qoder device login to change the linked account' }, 400);
   if (body.config !== undefined && (existing.kind === 'copilot' || existing.kind === 'claude-code')) {
     const endpoint = existing.kind === 'copilot'
       ? '/api/upstreams/copilot/oauth/device-login/poll'

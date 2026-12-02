@@ -9,6 +9,7 @@ import { copilotProviderModule } from '@floway-dev/provider-copilot';
 import { customProviderModule } from '@floway-dev/provider-custom';
 import { kimiCodeProviderModule } from '@floway-dev/provider-kimi-code';
 import { ollamaProviderModule } from '@floway-dev/provider-ollama';
+import { qoderProviderModule } from '@floway-dev/provider-qoder';
 
 const providersByKind: Record<UpstreamProviderKind, ProviderModule> = {
   copilot: copilotProviderModule,
@@ -18,6 +19,7 @@ const providersByKind: Record<UpstreamProviderKind, ProviderModule> = {
   'claude-code': claudeCodeProviderModule,
   'kimi-code': kimiCodeProviderModule,
   ollama: ollamaProviderModule,
+  qoder: qoderProviderModule,
 };
 
 export type GatewayProvider = Provider & {

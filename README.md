@@ -5,7 +5,7 @@
 
 Floway is a self-hosted LLM API gateway for coding agents and API clients,
 with a web dashboard. It connects GitHub Copilot, ChatGPT, Claude.ai,
-Moonshot AI, Azure AI, custom HTTP providers, and Ollama through OpenAI,
+Moonshot AI, Qoder, Azure AI, custom HTTP providers, and Ollama through OpenAI,
 Anthropic, and Gemini-compatible APIs.
 
 ## Deployment
@@ -33,6 +33,9 @@ Ask your agent or follow the [deployment guide](docker/systemd/README.md) yourse
 to run Floway as a systemd service with Podman.
 
 ## Usage
+
+For a Qoder subscription, select **Providers → Upstreams → Qoder**, choose the account region,
+and open the Qoder authorization link. Save the connected account and fetch its model catalog.
 
 Add an upstream under **Providers → Upstreams**, then create a key under
 **Services → API Keys**. Use the API key in your client code or configure your

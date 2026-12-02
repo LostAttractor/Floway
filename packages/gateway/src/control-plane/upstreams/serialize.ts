@@ -12,6 +12,7 @@ import { assertCopilotUpstreamRecord, assertCopilotUpstreamState } from '@floway
 import { assertCustomUpstreamRecord } from '@floway-dev/provider-custom';
 import { assertKimiCodeUpstreamRecord, readKimiCodeUpstreamState } from '@floway-dev/provider-kimi-code';
 import { assertOllamaUpstreamRecord, readOllamaUpstreamState } from '@floway-dev/provider-ollama';
+import { readQoderRecord } from '@floway-dev/provider-qoder';
 
 export type { FullSerializedUpstreamRecord } from './types.ts';
 
@@ -140,6 +141,10 @@ export const upstreamRecordToJson = (upstream: UpstreamRecord): RedactedSerializ
     };
     return { ...base, kind: 'claude-code', config: clone(upstream.config), state };
   }
+  case 'qoder': {
+    const { config, state } = readQoderRecord(upstream);
+    return { ...base, kind: 'qoder', config, state: { expiresAt: state.expiresAt } };
+  }
   case 'kimi-code': {
     const { config } = assertKimiCodeUpstreamRecord(upstream);
     return { ...base, kind: 'kimi-code', config: { region: config.region, apiKeySet: hasSecret(config.apiKey) }, state: upstream.state === null ? null : readKimiCodeUpstreamState(upstream.state) };
@@ -184,6 +189,8 @@ export const upstreamRecordToFullJson = (upstream: UpstreamRecord): FullSerializ
     assertClaudeCodeUpstreamState(upstream.state);
     return { ...base, kind: 'claude-code', config: clone(upstream.config), state: clone(upstream.state) };
   }
+  case 'qoder':
+    return { ...base, kind: 'qoder', ...readQoderRecord(upstream) };
   case 'kimi-code': {
     const { config } = assertKimiCodeUpstreamRecord(upstream);
     return { ...base, kind: 'kimi-code', config: clone(config), state: upstream.state === null ? null : readKimiCodeUpstreamState(upstream.state) };
@@ -228,6 +235,8 @@ export const blueprintUpstreamRecord = (kind: UpstreamProviderKind): BlueprintSe
     return { ...base, kind, config: { accounts: [] }, state: { accounts: [] } };
   case 'claude-code':
     return { ...base, kind, config: { accounts: [] }, state: { accounts: [] } };
+  case 'qoder':
+    return { ...base, kind, config: { region: 'global', userId: '', userName: '' }, state: null };
   case 'kimi-code':
     return { ...base, kind, config: { region: 'china', apiKey: '' }, state: null };
   case 'ollama':
